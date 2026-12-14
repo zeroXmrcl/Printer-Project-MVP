@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { readSession } from "@printcast/contracts";
+import { BRAND, BrandMark, SiteHeader } from "../../components/chrome";
 import { login, logout, saveDisplay } from "./actions";
 import { audit, settings } from "../../lib/store";
 
@@ -21,8 +22,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <main className="admin-login">
           <section className="admin-panel">
             <div className="admin-panel-head">
-              <h1>Sign In</h1>
-              <p>Edit the dashboard title, notes, and camera stream.</p>
+              <div className="admin-brand"><BrandMark size={20} />{BRAND}</div>
+              <h1>Sign in</h1>
+              <p>Edit the browser title, share card, notes, and camera stream.</p>
             </div>
             <div className="admin-panel-body">
               {!configured ? (
@@ -47,7 +49,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <span>Password</span>
                   <input className="admin-input" name="password" type="password" autoComplete="current-password" required disabled={!configured} />
                 </label>
-                <button className="admin-btn primary" type="submit" disabled={!configured}>Sign In</button>
+                <button className="admin-btn primary" type="submit" disabled={!configured}>Sign in</button>
               </form>
               <p className="admin-foot"><Link href="/">Back to dashboard</Link></p>
             </div>
@@ -59,22 +61,20 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="admin-theme">
-      <header className="admin-top">
-        <div>
-          <h1>Display</h1>
-        </div>
-        <div className="admin-top-actions">
-          <Link className="admin-link" href="/">Dashboard</Link>
-          <form action={logout}>
-            <button className="admin-btn" type="submit">Sign Out</button>
-          </form>
-        </div>
-      </header>
-      <main className="admin-main">
+      <main className="shell">
+        <SiteHeader
+          current="admin"
+          action={(
+            <form action={logout}>
+              <button className="ghost-btn" type="submit">Sign out</button>
+            </form>
+          )}
+        />
+      <div className="admin-main">
         {query.error === "form" ? (
           <div className="admin-notice danger" role="alert">
             <strong>Could not save</strong>
-            <p>Check the title, notes, stream URL, and MediaMTX API URL.</p>
+            <p>Check the browser title, notes, stream URL, and MediaMTX API URL.</p>
           </div>
         ) : null}
         {query.saved ? (
@@ -87,13 +87,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <section className="admin-panel">
             <div className="admin-panel-head">
               <h2>Display</h2>
-              <p>Title, notes, and public camera stream URL.</p>
+              <p>Browser title and share card, notes, and public camera stream URL.</p>
             </div>
             <div className="admin-panel-body">
               <form className="admin-form" action={saveDisplay}>
                 <input type="hidden" name="csrf" value={csrf} />
                 <label className="admin-field">
-                  <span>Title</span>
+                  <span>Browser title</span>
                   <input className="admin-input" name="title" defaultValue={display.title} required maxLength={80} autoComplete="off" spellCheck={false} />
                 </label>
                 <label className="admin-field">
@@ -186,6 +186,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             </div>
           </section>
         </div>
+      </div>
       </main>
     </div>
   );

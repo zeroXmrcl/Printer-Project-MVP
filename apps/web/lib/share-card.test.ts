@@ -23,7 +23,7 @@ test("share card copy uses the file, progress, and both temperatures", () => {
     host: "print.0xmarcel.com",
     state: "RUNNING",
   });
-  assert.equal(copy.title, "PrintCast");
+  assert.equal(copy.title, "Printcast");
   assert.equal(copy.subject, "bench-bracket.3mf");
   assert.equal(copy.stats, "42% · 238° · 80.4°");
   assert.equal(copy.linkTitle, "bench-bracket.3mf");
@@ -36,18 +36,18 @@ test("share card copy falls back to P2S and omits missing numbers", () => {
   assert.equal(copy.subject, "P2S");
   assert.equal(copy.stats, "18°");
   assert.equal(copy.linkTitle, "Idle");
-  assert.equal(copy.linkDescription, "PrintCast");
-  assert.equal(fallbackShareCardCopy("").title, "PrintCast");
+  assert.equal(copy.linkDescription, "Printcast");
+  assert.equal(fallbackShareCardCopy("").title, "Printcast");
 });
 
 test("share card status colors only the known printer states", () => {
   assert.deepEqual(shareCardStatus("RUNNING"), { label: "Printing", color: "#3ddc84" });
-  assert.deepEqual(shareCardStatus("pause"), { label: "Paused", color: "#e6b35a" });
+  assert.deepEqual(shareCardStatus("pause"), { label: "Paused", color: "#f5a524" });
   assert.deepEqual(shareCardStatus("FINISH"), { label: "Finished", color: "#f4f4f5" });
-  assert.deepEqual(shareCardStatus("FAILED"), { label: "Failed", color: "#e7a8a0" });
-  assert.deepEqual(shareCardStatus("IDLE"), { label: "Idle", color: "#71717a" });
-  assert.deepEqual(shareCardStatus("UNKNOWN"), { label: "Idle", color: "#71717a" });
-  assert.deepEqual(shareCardStatus(null), { label: "Idle", color: "#71717a" });
+  assert.deepEqual(shareCardStatus("FAILED"), { label: "Failed", color: "#ee6a40" });
+  assert.deepEqual(shareCardStatus("IDLE"), { label: "Idle", color: "#8e8e96" });
+  assert.deepEqual(shareCardStatus("UNKNOWN"), { label: "Idle", color: "#8e8e96" });
+  assert.deepEqual(shareCardStatus(null), { label: "Idle", color: "#8e8e96" });
 });
 
 test("share card meter hides the bar when the printer is idle or has no percent", () => {
