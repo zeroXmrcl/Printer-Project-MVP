@@ -37,9 +37,6 @@ export default async function PrintPage({ params }: { params: Promise<{ id: stri
               <div className="muted">Layer {row.lastLayer ?? "-"}{row.lastTotalLayers ? ` / ${row.lastTotalLayers}` : ""}</div>
             </div>
           </div>
-          <div className="tech">
-            <span>{wh === null ? "No estimate" : `${(wh / 1000).toFixed(2)} kWh est.`}</span>
-          </div>
         </section>
         <section className="panel pad">
           <div className="kicker">Estimate</div>

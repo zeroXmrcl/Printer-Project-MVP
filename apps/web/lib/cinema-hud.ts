@@ -15,6 +15,12 @@ export function printing(state: string): boolean {
   return state === "PREPARE" || state === "RUNNING" || state === "PAUSE";
 }
 
+/** A job is finished only after it leaves the active states, and never when it failed. */
+function finishedJob(state: string, percent: number | null): boolean {
+  if (printing(state) || state === "FAILED") return false;
+  return state === "FINISH" || percent === 100;
+}
+
 function clampPercent(percent: number | null): number | null {
   if (percent === null || !Number.isFinite(percent)) return null;
   return Math.max(0, Math.min(100, Math.round(percent)));
@@ -48,20 +54,30 @@ export function cinemaHud(input: {
   const layer = layerLine(input.layer, input.totalLayers);
   const remaining = input.remainingLabel ? `about ${input.remainingLabel}` : null;
   const chamber = input.chamberC === null ? null : `Chamber ${Math.round(input.chamberC)}°`;
+  const paused = input.state === "PAUSE";
+  const active = printing(input.state);
+  const finished = finishedJob(input.state, percent);
+
+  if (paused || active || finished) {
+    const kicker = paused ? "Paused" : finished ? "Finished" : "Printing";
+    const kind = stream ? (paused ? "paused" : finished ? "finished" : "printing") : "offline";
+    const title = file ?? (finished ? "Print complete" : kicker);
+    const meta = finished
+      ? joinMeta([layer, stage ?? "Finished"]) || "Print complete"
+      : joinMeta([layer, paused ? stage : stage ?? "Printing", remaining]) || kicker;
+    return {
+      kind,
+      kicker,
+      title,
+      meta,
+      percent: finished && percent === null ? 100 : percent,
+      showBar: finished || percent !== null,
+      showDials: true,
+      showMetrics: true,
+    };
+  }
 
   if (!stream) {
-    if (printing(input.state) || percent === 100) {
-      return {
-        kind: "offline",
-        kicker: input.state === "PAUSE" ? "Paused" : percent === 100 ? "Finished" : "Printing",
-        title: file ?? "Camera offline",
-        meta: joinMeta([layer, stage, remaining]) || "Camera offline",
-        percent,
-        showBar: percent !== null,
-        showDials: true,
-        showMetrics: true,
-      };
-    }
     return {
       kind: "offline",
       kicker: "Camera",
@@ -84,45 +100,6 @@ export function cinemaHud(input: {
       showBar: false,
       showDials: false,
       showMetrics: false,
-    };
-  }
-
-  if (percent === 100 && !printing(input.state)) {
-    return {
-      kind: "finished",
-      kicker: "Finished",
-      title: file ?? "Print complete",
-      meta: joinMeta([layer, stage ?? "Finished"]) || "Print complete",
-      percent: 100,
-      showBar: true,
-      showDials: true,
-      showMetrics: true,
-    };
-  }
-
-  if (input.state === "PAUSE") {
-    return {
-      kind: "paused",
-      kicker: "Paused",
-      title: file ?? "Paused",
-      meta: joinMeta([layer, stage, remaining]) || "Paused",
-      percent,
-      showBar: percent !== null,
-      showDials: true,
-      showMetrics: true,
-    };
-  }
-
-  if (printing(input.state)) {
-    return {
-      kind: "printing",
-      kicker: "Printing",
-      title: file ?? "Printing",
-      meta: joinMeta([layer, stage ?? "Printing", remaining]),
-      percent,
-      showBar: percent !== null,
-      showDials: true,
-      showMetrics: true,
     };
   }
 

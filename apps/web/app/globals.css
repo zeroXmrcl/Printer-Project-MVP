@@ -222,7 +222,9 @@ html.cinema-sheet .cinema-home .nav a[aria-current="page"] { color: var(--ink); 
 .cam-overlay[data-kind="paused"] .cam-kicker,
 .cam-overlay[data-kind="finished"] .cam-kicker { color: #3ddc84; }
 .cam-overlay[data-kind="offline"] .cam-kicker { color: #ee6a40; }
-.cam-title { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #fafafa; overflow-wrap: anywhere; }
+.cam-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.cam-title { margin: 0; min-width: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #fafafa; overflow-wrap: anywhere; }
+.cam-pct { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: #fafafa; }
 .cam-meta { margin: 4px 0 0; font-size: 14px; font-variant-numeric: tabular-nums; color: #d4d4d8; }
 .cam-bar { height: 4px; background: rgb(255 255 255 / 0.16); border-radius: 99px; margin-top: 10px; overflow: hidden; }
 .cam-bar i { display: block; height: 100%; background: #3ddc84; }
@@ -268,6 +270,7 @@ html.cinema-sheet .cinema-home .nav a[aria-current="page"] { color: var(--ink); 
   width: 100%;
   margin-top: 100dvh;
   background: var(--page);
+  scroll-margin-top: 72px;
 }
 .board-sheet > .studio {
   width: min(1180px, calc(100% - 48px));
@@ -336,13 +339,13 @@ html.cinema-sheet .cinema-home .nav a[aria-current="page"] { color: var(--ink); 
 }
 .live-chip .dot { background: #3ddc84; }
 .cam-hud {
-  position: absolute; top: 12px; right: 12px; z-index: 2;
+  position: absolute; top: 72px; right: 12px; z-index: 2;
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
-  max-width: calc(100% - 88px);
+  max-width: calc(100% - 24px);
 }
 .cam-hud-pill {
   display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px;
-  border-radius: var(--r-pill); background: var(--finder-chip); color: var(--finder-ink);
+  border-radius: 4px; background: var(--finder-chip); color: var(--finder-ink);
   font-size: 11px; font-weight: 500; letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
 }
 .cam-hud-pill.stale { color: #ee6a40; }
@@ -409,7 +412,6 @@ html.cinema-sheet .cinema-home .nav a[aria-current="page"] { color: var(--ink); 
 .muted { color: var(--muted); font-size: 13px; text-wrap: pretty; }
 .bar { height: 4px; background: var(--line); border-radius: var(--r-pill); margin: 10px 0 0; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--ok); }
-.tech { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--faint); font-family: var(--mono); font-size: 12px; }
 .section-label { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin: 8px 0; text-wrap: balance; }
 
 .cluster { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
@@ -451,9 +453,9 @@ html.cinema-sheet .cinema-home .nav a[aria-current="page"] { color: var(--ink); 
 .levels { display: flex; align-items: center; gap: 6px; background: var(--raised); border-radius: var(--r-pill); padding: 4px 8px; flex-shrink: 0; }
 .levels span { width: auto; height: 22px; min-width: 16px; display: grid; place-items: center; padding: 0 2px; color: color-mix(in srgb, var(--lv) 78%, var(--ink)); font-size: 11px; font-weight: 600; }
 .levels .now { width: 22px; border-radius: 99px; background: var(--lv); color: var(--on-ok); }
-.status-pill { display: flex; align-items: center; gap: 4px; background: var(--raised); border-radius: var(--r-pill); padding: 4px 6px; flex-wrap: nowrap; flex-shrink: 0; }
-.status-pill span { height: 22px; display: grid; place-items: center; padding: 0 6px; border-radius: var(--r-pill); font-size: 11px; font-weight: 600; color: var(--faint); }
-.status-pill .now { background: var(--lv); color: var(--on-ok); }
+.status-pill { display: flex; align-items: center; gap: 4px; background: var(--raised); border-radius: 4px; padding: 4px 6px; flex-wrap: nowrap; flex-shrink: 0; }
+.status-pill span { height: 22px; display: grid; place-items: center; padding: 0 6px; border-radius: 4px; font-size: 11px; font-weight: 600; color: var(--faint); }
+.status-pill .now { background: var(--lv); color: #141414; }
 .status-pill .now.light { color: #fff; }
 .ams-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; min-width: 0; max-width: 100%; }
 .pair { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; font-size: 14px; }
@@ -664,7 +666,9 @@ html.cinema-sheet .cinema-home .nav a[aria-current="page"] { color: var(--ink); 
 @media (max-width: 800px) {
   .finder { max-height: none; }
   .cam-overlay { padding: 12px 12px 56px; }
+  .cam-hud { top: 112px; }
   .cam-dials { display: none; }
+  #dashboard { scroll-margin-top: 112px; }
   .dial { width: 76px; height: 76px; }
   .cinema-home .mast { padding-left: 12px; padding-right: 12px; }
   .board-sheet > .studio { width: min(100% - 24px, 1180px); }
