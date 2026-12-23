@@ -10,5 +10,8 @@
   },
   "devDependencies": {
     "tsx": "^4.20.5"
+  },
+  "overrides": {
+    "postcss": "^8.5.23"
   }
 }
