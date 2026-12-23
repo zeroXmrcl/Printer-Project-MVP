@@ -24,6 +24,10 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   const secure = request.headers.get("x-forwarded-proto") === "https" || request.nextUrl.protocol === "https:";
   for (const [name, value] of Object.entries(securityHeaders(secure, cameraStreamUrl(), process.env.NODE_ENV === "development"))) response.headers.set(name, value);
+  if (request.nextUrl.pathname.startsWith("/api/media/") && request.nextUrl.pathname.toLowerCase().endsWith(".svg")) {
+    response.headers.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+    response.headers.set("X-Content-Type-Options", "nosniff");
+  }
   if (!existing) {
     response.cookies.set("printcast_csrf", token, {
       httpOnly: true,

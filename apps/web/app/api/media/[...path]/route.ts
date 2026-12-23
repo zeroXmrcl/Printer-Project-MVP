@@ -53,7 +53,10 @@ export async function GET(request: Request, context: { params: Promise<{ path: s
   const cache = wantThumb && target !== fullTarget
     ? "public, max-age=31536000, immutable"
     : "public, max-age=3600";
-  return new Response(stream, {
-    headers: { "Content-Type": type, "Cache-Control": cache },
-  });
+  const headers: Record<string, string> = { "Content-Type": type, "Cache-Control": cache };
+  if (type === "image/svg+xml") {
+    headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+    headers["X-Content-Type-Options"] = "nosniff";
+  }
+  return new Response(stream, { headers });
 }
