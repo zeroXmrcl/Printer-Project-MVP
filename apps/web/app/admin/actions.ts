@@ -1,20 +1,9 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import {
-  hashPassword,
-  readSession,
-  safeStreamUrl,
-  signSession,
-  verifyPassword,
-} from "@printcast/contracts";
-import { clearLoginFailureRows, insertAudit, insertLoginFailure, readSettings, recentLoginFailures, writeSettings } from "@printcast/db";
+import { readSession, safeStreamUrl, signSession } from "@printcast/contracts";
+import { insertAudit, readSettings, writeSettings } from "@printcast/db";
+import { loginAddress, signInAdmin } from "../../lib/login-limit";
 import { database } from "../../lib/store";
-
-const dummyHash = hashPassword("printcast-dummy-password-value");
-
-function clientIp(headerStore: Headers): string {
-  return headerStore.get("cf-connecting-ip") || headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-}
 
 function secureCookie(headerStore: Headers): boolean {
   return headerStore.get("x-forwarded-proto") === "https";
@@ -32,24 +21,22 @@ async function csrfOk(formData: FormData): Promise<boolean> {
 export async function login(formData: FormData) {
   "use server";
   const headerStore = await headers();
-  const ip = clientIp(headerStore);
+  const ip = loginAddress(headerStore);
   if (!(await csrfOk(formData))) redirect("/admin?error=login");
-  if (recentLoginFailures(database(), ip) >= 5) {
-    insertAudit(database(), "login_failure", false, "rate limit");
-    redirect("/admin?error=login");
-  }
   const username = String(formData.get("username") ?? "");
   const password = String(formData.get("password") ?? "");
   const expectedUser = process.env.ADMIN_USERNAME ?? "";
   const stored = process.env.ADMIN_PASSWORD_HASH ?? "";
   const secret = process.env.ADMIN_SESSION_SECRET ?? "";
-  const passwordOk = verifyPassword(password, stored || dummyHash);
-  if (!expectedUser || !stored || secret.length < 32 || username !== expectedUser || !passwordOk) {
-    insertLoginFailure(database(), ip);
+  const result = signInAdmin(database(), ip, username, password, expectedUser, stored, secret);
+  if (result === "limited") {
+    insertAudit(database(), "login_failure", false, "rate limit");
+    redirect("/admin?error=login");
+  }
+  if (result !== "ok") {
     insertAudit(database(), "login_failure", false, "rejected");
     redirect("/admin?error=login");
   }
-  clearLoginFailureRows(database(), ip);
   const jar = await cookies();
   jar.set("printcast_session", signSession(username, secret), {
     httpOnly: true,

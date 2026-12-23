@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
+import { isIP } from "node:net";
 import path from "node:path";
 import type { HmsMap, JobRecord, PowerModel, SampleRecord } from "@printcast/contracts";
 import { applyMigrations } from "./migrations";
@@ -322,20 +323,62 @@ export function writeSettings(db: DatabaseSync, settings: Settings): void {
 }
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_FAILURE_LIMIT = 5;
+const LOGIN_FAILURE_TOTAL = 50;
+const LOGIN_ADDRESS_MAX = 45;
+
+export function storedLoginAddress(ip: string): string {
+  const value = ip.trim();
+  if (value.length > 0 && value.length <= LOGIN_ADDRESS_MAX && isIP(value) !== 0) return value;
+  return "unknown";
+}
 
 export function recentLoginFailures(db: DatabaseSync, ip: string, now = Date.now()): number {
   const since = now - LOGIN_WINDOW_MS;
+  const address = storedLoginAddress(ip);
   db.prepare("DELETE FROM login_failures WHERE at < ?").run(since);
-  const row = db.prepare("SELECT COUNT(*) AS n FROM login_failures WHERE ip = ? AND at >= ?").get(ip, since) as { n: number };
+  const row = db.prepare("SELECT COUNT(*) AS n FROM login_failures WHERE ip = ? AND at >= ?").get(address, since) as { n: number };
+  return Number(row.n);
+}
+
+export function recentLoginFailureTotal(db: DatabaseSync, now = Date.now()): number {
+  const since = now - LOGIN_WINDOW_MS;
+  db.prepare("DELETE FROM login_failures WHERE at < ?").run(since);
+  const row = db.prepare("SELECT COUNT(*) AS n FROM login_failures WHERE at >= ?").get(since) as { n: number };
   return Number(row.n);
 }
 
 export function insertLoginFailure(db: DatabaseSync, ip: string, now = Date.now()): void {
-  db.prepare("INSERT INTO login_failures (ip, at) VALUES (?, ?)").run(ip, now);
+  db.prepare("INSERT INTO login_failures (ip, at) VALUES (?, ?)").run(storedLoginAddress(ip), now);
+}
+
+export function admitLoginFailure(db: DatabaseSync, ip: string, now = Date.now()): boolean {
+  const address = storedLoginAddress(ip);
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const since = now - LOGIN_WINDOW_MS;
+    db.prepare("DELETE FROM login_failures WHERE at < ?").run(since);
+    const perAddress = db.prepare("SELECT COUNT(*) AS n FROM login_failures WHERE ip = ? AND at >= ?").get(address, since) as { n: number };
+    const total = db.prepare("SELECT COUNT(*) AS n FROM login_failures WHERE at >= ?").get(since) as { n: number };
+    if (Number(perAddress.n) >= LOGIN_FAILURE_LIMIT || Number(total.n) >= LOGIN_FAILURE_TOTAL) {
+      db.exec("COMMIT");
+      return false;
+    }
+    db.prepare("INSERT INTO login_failures (ip, at) VALUES (?, ?)").run(address, now);
+    db.exec("COMMIT");
+    return true;
+  } catch (error) {
+    try {
+      db.exec("ROLLBACK");
+    } catch {
+      // The transaction may already be closed.
+    }
+    throw error;
+  }
 }
 
 export function clearLoginFailureRows(db: DatabaseSync, ip: string): void {
-  db.prepare("DELETE FROM login_failures WHERE ip = ?").run(ip);
+  db.prepare("DELETE FROM login_failures WHERE ip = ?").run(storedLoginAddress(ip));
 }
 
 export function insertAudit(db: DatabaseSync, action: string, ok: boolean, detail: string, at = Date.now()): void {
