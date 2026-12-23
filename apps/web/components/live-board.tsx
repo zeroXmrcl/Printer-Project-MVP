@@ -58,12 +58,17 @@ export function LiveBoard({ initial }: { initial: BoardSnapshot }) {
   useEffect(() => {
     const root = document.documentElement;
     const syncMast = () => {
-      root.classList.toggle("cinema-sheet", window.scrollY >= 48);
+      const mast = document.querySelector(".cinema-home .mast");
+      const headerHeight = mast instanceof HTMLElement ? mast.getBoundingClientRect().height : 0;
+      const view = window.innerHeight || 0;
+      root.classList.toggle("cinema-sheet", window.scrollY >= view - headerHeight);
     };
     syncMast();
     window.addEventListener("scroll", syncMast, { passive: true });
+    window.addEventListener("resize", syncMast);
     return () => {
       window.removeEventListener("scroll", syncMast);
+      window.removeEventListener("resize", syncMast);
       root.classList.remove("cinema-sheet");
     };
   }, []);
@@ -138,9 +143,9 @@ export function LiveBoard({ initial }: { initial: BoardSnapshot }) {
         <PrinterCam
           url={live.cameraUrl}
           visible={cameraVisible}
-          unavailableMessage={hud.kind === "offline" ? "Camera offline" : "Printer idle"}
+          unavailableMessage={hud.kind === "offline" ? "Camera offline" : hud.kind === "finished" ? "Print complete" : "Printer idle"}
           hud={(
-            <div className="cam-hud" aria-label="Link">
+            <div className="cam-hud" role="group" aria-label="Camera status">
               {stale ? <span className="cam-hud-pill stale">Link stale</span> : null}
               {live.door === "open" ? (
                 <span className="cam-hud-pill" title="Door open">
@@ -410,9 +415,23 @@ function StreamHud({ live, hud }: { live: LiveView; hud: ReturnType<typeof cinem
       <div className="cam-overlay-row">
         <section className="cam-panel">
           <p className="cam-kicker">{hud.kicker}</p>
-          <p className="cam-title">{hud.title}</p>
+          <div className="cam-title-row">
+            <p className="cam-title">{hud.title}</p>
+            {hud.percent !== null && hud.showBar ? <p className="cam-pct">{hud.percent}%</p> : null}
+          </div>
           <p className="cam-meta">{hud.meta}</p>
-          {hud.showBar && hud.percent !== null ? <div className="cam-bar"><i style={{ width: `${hud.percent}%` }} /></div> : null}
+          {hud.showBar && hud.percent !== null ? (
+            <div
+              className="cam-bar"
+              role="progressbar"
+              aria-valuenow={hud.percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Print progress"
+            >
+              <i style={{ width: `${hud.percent}%` }} />
+            </div>
+          ) : null}
         </section>
         {hud.showDials ? (
           <section className="cam-panel cam-dials">

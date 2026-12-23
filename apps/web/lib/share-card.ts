@@ -133,7 +133,7 @@ export function buildShareCardCopy(input: {
   host: string;
   state?: string | null;
 }): ShareCardCopy {
-  const title = input.title?.trim() || "PrintCast";
+  const title = input.title?.trim() || "Printcast";
   const base = path.basename(input.file?.trim() || "");
   const subject = base ? trimSubject(base) : "P2S";
   const parts: string[] = [];

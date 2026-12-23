@@ -11,7 +11,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           main { width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: 48px 0 72px; }
           h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
           p { font-size: 15px; }
-          button { min-height: 44px; margin-top: 8px; padding: 8px 16px; border-radius: 6px; font: inherit; cursor: pointer; }
+          button { min-height: 44px; margin-top: 8px; padding: 8px 16px; border-radius: 4px; font: inherit; cursor: pointer; }
           @media (prefers-color-scheme: dark) {
             body { background: #101010; color: #f4f4f5; }
             p { color: #a1a1aa; }

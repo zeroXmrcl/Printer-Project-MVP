@@ -65,7 +65,7 @@ export default async function Image() {
             <div style={{ display: "flex", flexDirection: "column" }}>
               <div style={{ display: "flex", fontSize: 72, fontWeight: 600, letterSpacing: -3, lineHeight: 0.95, color: "#f4f4f5" }}>{copy.meter.percent}%</div>
               <div style={{ display: "flex", marginTop: 12, fontSize: 16, fontWeight: 500, color: "#a1a1aa" }}>{copy.subject}</div>
-              <div style={{ display: "flex", marginTop: 20, width: 340, height: 4, background: "#2a2a2a", borderRadius: 99, overflow: "hidden" }}>
+              <div style={{ display: "flex", marginTop: 20, width: 340, height: 4, background: "#2a2a2a", borderRadius: 1, overflow: "hidden" }}>
                 {copy.meter.percent > 0 ? (
                   <div style={{ display: "flex", width: Math.round((340 * copy.meter.percent) / 100), height: 4, background: "#3ddc84" }} />
                 ) : null}

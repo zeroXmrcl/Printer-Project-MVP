@@ -24,7 +24,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <div className="admin-panel-head">
               <div className="admin-brand"><BrandMark size={20} />{BRAND}</div>
               <h1>Sign in</h1>
-              <p>Edit the dashboard title, notes, and camera stream.</p>
+              <p>Edit the browser title, share card, notes, and camera stream.</p>
             </div>
             <div className="admin-panel-body">
               {!configured ? (
@@ -74,7 +74,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {query.error === "form" ? (
           <div className="admin-notice danger" role="alert">
             <strong>Could not save</strong>
-            <p>Check the title, notes, stream URL, and MediaMTX API URL.</p>
+            <p>Check the browser title, notes, stream URL, and MediaMTX API URL.</p>
           </div>
         ) : null}
         {query.saved ? (
@@ -87,13 +87,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <section className="admin-panel">
             <div className="admin-panel-head">
               <h2>Display</h2>
-              <p>Title, notes, and public camera stream URL.</p>
+              <p>Browser title and share card, notes, and public camera stream URL.</p>
             </div>
             <div className="admin-panel-body">
               <form className="admin-form" action={saveDisplay}>
                 <input type="hidden" name="csrf" value={csrf} />
                 <label className="admin-field">
-                  <span>Title</span>
+                  <span>Browser title</span>
                   <input className="admin-input" name="title" defaultValue={display.title} required maxLength={80} autoComplete="off" spellCheck={false} />
                 </label>
                 <label className="admin-field">
